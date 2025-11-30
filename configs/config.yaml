@@ -1,0 +1,7 @@
+stage: tune # tune / train (k-fold) / test
+batch_size: 81920 # make sure the default value contains the whole dataset
+epochs: 150
+patience: 10
+learning_rate: 1e-2
+output_dim: 1
+time_aware: True 
