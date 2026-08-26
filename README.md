@@ -7,13 +7,11 @@
 
 GestaCare is a longitudinal EHR model for dynamic preterm-birth (PTB) risk prediction and time-to-delivery estimation. At each antenatal visit it combines routine laboratory measurements, baseline characteristics, and the time since prior visits to update both outputs—without requiring specialised assays.
 
-The framework and validation study are described in [npj Digital Medicine](https://www.nature.com/articles/s41746-026-03071-w) (DOI: [10.1038/s41746-026-03071-w](https://doi.org/10.1038/s41746-026-03071-w)). Try the companion [web demo](https://gestacare.pages.dev/) to explore the model's risk trajectories and explanations using bundled demonstration cases.
-
 <p align="center">
   <img src="assets/research_overview.png" alt="GestaCare research overview: longitudinal EHR inputs, model architecture, medical knowledge extraction, and interactive AI-doctor outputs" width="900" />
 </p>
 
-<p align="center"><em>Research overview (Figure 1). Reproduced from the open-access article under CC BY 4.0.</em></p>
+<p align="center"><em>Research overview.</em></p>
 
 ## Why GestaCare?
 
@@ -28,18 +26,6 @@ The framework and validation study are described in [npj Digital Medicine](https
 2. A time-aware adaptive recalibration module adjusts feature contributions according to the clinical context and visit interval.
 3. Multitask heads produce a PTB probability and an estimate of remaining weeks to delivery.
 4. Attention and feature-behaviour analyses expose the signals behind individual trajectories and cohort-level patterns.
-
-## Results in brief
-
-The published study covers 14 calendar years (2011–2024) from a large single-centre cohort, followed by prospective same-centre temporal and external validation.
-
-| Evaluation | Singleton pregnancies | Twin pregnancies |
-| --- | ---: | ---: |
-| Retrospective cohort | 56,373 | 3,577 |
-| Prospective same-centre AUROC / AUPRC | 0.841 / 0.478 | 0.785 / 0.856 |
-| Prospective external AUROC / AUPRC | 0.810 / 0.328 | 0.644 / 0.686 |
-
-These figures are reproduced from the paper; they are not computed from the small demo bundle.
 
 ## Explore the web demo
 
@@ -89,15 +75,13 @@ python ml_tune.py     # optional classical-ML sweep
 
 ## Data contract
 
-Raw EHR data are not redistributed. For local, authorised experiments, processed folds are expected at:
+For local, authorised experiments, processed folds are expected at:
 
 ```text
 datasets/datasets/{dataset_name}/processed/{date}/fold_{k}/
 ```
 
 Each fold contains `{mode}_x.pkl`, `{mode}_x_static.pkl`, `{mode}_y.pkl`, `{mode}_pid.pkl`, and `{mode}_time_interval.pkl`, where `{mode}` is `train`, `val`, or `test`. The exact feature dimensions and dates are specified by the selected configuration.
-
-For privacy, raw extracts, patient-level tables, notebooks with embedded outputs, logs, checkpoints, and other experiment artifacts are ignored by Git. Only the small, de-identified demo assets needed by the web demo are versioned.
 
 ## Citation
 
