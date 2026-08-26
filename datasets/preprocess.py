@@ -623,7 +623,7 @@ if dataset_to_process == "solo":
     static_label_solo.drop(static_label_solo[~static_label_solo['PID'].isin(df_all_dynamic_solo['PID'])].index, inplace=True)
     static_label_solo=static_label_solo.drop_duplicates(subset=['PID'])
     logger.info(f'单胎静态标签数据量:,{len(static_label_solo)}')
-    logger.info(f'单胎静态标签病人数量:,{len(static_label_solo['PID'].unique())}')
+    logger.info(f"单胎静态标签病人数量:,{len(static_label_solo['PID'].unique())}")
     logger.info(f'单胎静态标签特征数量:,{len(static_label_solo.columns)}')
 else: 
 # twin
@@ -632,7 +632,7 @@ else:
     static_label_twin=static_label_twin.drop_duplicates(subset=['PID'])
     # data stats
     logger.info(f'双胎静态标签数据量:,{len(static_label_twin)}')
-    logger.info(f'双胎静态标签病人数量:,{len(static_label_twin['PID'].unique())}')
+    logger.info(f"双胎静态标签病人数量:,{len(static_label_twin['PID'].unique())}")
     logger.info(f'双胎静态标签特征数量:,{len(static_label_twin.columns)}')
 
 

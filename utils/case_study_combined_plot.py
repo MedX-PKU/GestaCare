@@ -117,7 +117,7 @@ def plot_combined_case_study(
             color='black',
             linestyle='--',
             linewidth=1.5,
-            label=f'Gestational Week at Delivery:({f'{actual_event_time_identifier:.1f}'})'
+            label=f"Gestational Week at Delivery:({actual_event_time_identifier:.1f})"
         )
         # Add the event line's handle and label to our list
         h1.append(event_line)
