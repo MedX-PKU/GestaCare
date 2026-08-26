@@ -54,7 +54,7 @@ class MlPipeline(L.LightningModule):
         Extract and preprocess data from DataLoader batch for the ML model.
         Uses externally imported merge_dynamic_static and unpad_batch functions.
         """
-        x_dyn_tensor, x_static_tensor, y_tensor, lens_tensor,_, original_nan_mask_tensor,_,_,_ = batch
+        x_dyn_tensor, x_static_tensor, y_tensor, lens_tensor,_, original_nan_mask_tensor,_,_= batch
         
         if x_dyn_tensor.size(0) == 0: # If batch is empty
             return None, None

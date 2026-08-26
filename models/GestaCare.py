@@ -512,7 +512,7 @@ class GestaCare(nn.Module):
 
         all_feature_gru_outputs = [] 
         for i in range(self.input_dim): 
-            current_feature = input_tensor[:, :, i].unsqueeze(-1)  (B, T_max, 1)
+            current_feature = input_tensor[:, :, i].unsqueeze(-1)  #(B, T_max, 1)
             
             packed_input = pack_padded_sequence(current_feature, derived_seq_lens.cpu(), batch_first=True, enforce_sorted=False)
         

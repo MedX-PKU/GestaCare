@@ -1,8 +1,8 @@
 ml_best_hparams = [   
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -22,8 +22,8 @@ ml_best_hparams = [
         
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -42,8 +42,8 @@ ml_best_hparams = [
 
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -63,8 +63,8 @@ ml_best_hparams = [
         
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -83,8 +83,8 @@ ml_best_hparams = [
 
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -104,8 +104,8 @@ ml_best_hparams = [
         
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -124,8 +124,8 @@ ml_best_hparams = [
 
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -145,8 +145,8 @@ ml_best_hparams = [
         
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -165,8 +165,8 @@ ml_best_hparams = [
 
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,
@@ -186,8 +186,8 @@ ml_best_hparams = [
         
     {   
         'batch_size': 81920,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'lab_dim': 50,

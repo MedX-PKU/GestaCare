@@ -167,16 +167,15 @@ class DlPipeline(L.LightningModule):
             y_hat = self.head(embedding)
             return y_hat, embedding
 
-    def _get_loss(self, x, x_static, y, lens, mask_nan, missing_mask, time_interval=None, sample_weights=None):
+    def _get_loss(self, x, x_static, y, lens, mask_nan, missing_mask, time_interval=None):
         forward_outputs = self(x, x_static, lens, time_interval, self.return_attention, self.return_sparse_output)
         if self.model_name == "ConCare" or self.model_name == 'GestaCare':
             y_hat, embedding, decov_loss = forward_outputs[0], forward_outputs[1], forward_outputs[2]
-            y_hat, y, mask_nan, sample_weights = unpad_y(y_hat, y, lens, mask_nan, sample_weights)
+            y_hat, y, mask_nan = unpad_y(y_hat, y, lens, mask_nan)
             is_valid_mask = (mask_nan == 0)
             y_hat = y_hat[is_valid_mask]
             y = y[is_valid_mask]
-            sample_weights = sample_weights[is_valid_mask]
-            loss = get_loss(y_hat, y, self.task, self.alpha, self.time_aware, sample_weights)
+            loss = get_loss(y_hat, y, self.task, self.alpha, self.time_aware)
             loss += 10 * decov_loss
         else:
             y_hat, embedding = forward_outputs[0], forward_outputs[1]
@@ -188,14 +187,14 @@ class DlPipeline(L.LightningModule):
         return loss, y, y_hat, embedding
 
     def training_step(self, batch, batch_idx):
-        x, x_static, y, lens, pid, nan_mask, time_interval, sample_weights, missing_mask = batch
-        loss, y, y_hat, _ = self._get_loss(x, x_static, y, lens, nan_mask, missing_mask, time_interval, sample_weights)
+        x, x_static, y, lens, pid, nan_mask, time_interval, missing_mask = batch
+        loss, y, y_hat, _ = self._get_loss(x, x_static, y, lens, nan_mask, missing_mask, time_interval)
         self.log("train_loss", loss)
         return loss
 
     def validation_step(self, batch, batch_idx):
-        x, x_static, y, lens, pid, nan_mask, time_interval, sample_weights, missing_mask = batch
-        loss, y, y_hat, _ = self._get_loss(x, x_static, y, lens, nan_mask, missing_mask, time_interval, sample_weights)
+        x, x_static, y, lens, pid, nan_mask, time_interval, missing_mask = batch
+        loss, y, y_hat, _ = self._get_loss(x, x_static, y, lens, nan_mask, missing_mask, time_interval)
         self.log("val_loss", loss)
         outs = {'y_pred': y_hat, 'y_true': y, 'val_loss': loss}
         self.validation_step_outputs.append(outs)
@@ -216,8 +215,8 @@ class DlPipeline(L.LightningModule):
         return main_score
 
     def test_step(self, batch, batch_idx):
-        x, x_static, y_padded, lens_original, pid, mask_nan_padded, time_interval, sample_weights, missing_mask = batch
-        loss, y, y_hat, embedding = self._get_loss(x, x_static, y_padded, lens_original, mask_nan_padded, time_interval, missing_mask, sample_weights)
+        x, x_static, y_padded, lens_original, pid, mask_nan_padded, time_interval, missing_mask = batch
+        loss, y, y_hat, embedding = self._get_loss(x, x_static, y_padded, lens_original, mask_nan_padded, missing_mask, time_interval)
 
         # Apply calibration
         raw_logits_padded = None
@@ -231,6 +230,7 @@ class DlPipeline(L.LightningModule):
         lens_original_device = lens_original.to(current_device)
         mask_nan_padded = mask_nan_padded.to(current_device)
         time_interval_padded = time_interval.to(current_device)
+        missing_mask = missing_mask.to(current_device)
 
         num_patients_in_batch = lens_original_device.shape[0]
         valid_steps_per_patient_list = []
@@ -418,8 +418,7 @@ class DlPipeline(L.LightningModule):
         return self.test_performance
     
     def configure_optimizers(self):
-        optimizer = torch.optim.Adam(self.parameters(), lr=self.learning_rate)
-        return optimizer
+        return torch.optim.Adam(self.parameters(), lr=self.learning_rate)
 
     @torch.no_grad()
     def fit_calibration_temperature(self, calibration_dataloader: DataLoader):
@@ -437,8 +436,10 @@ class DlPipeline(L.LightningModule):
         device = self.device 
 
         for batch_idx, batch in enumerate(calibration_dataloader):
-            x, x_static, y_padded, lens_batch, _, mask_nan, time_interval, _, _ = batch 
+            x, x_static, y_padded, lens_batch, _, mask_nan, time_interval, missing_mask = batch
             x, x_static, y_padded, lens_batch, mask_nan = x.to(device), x_static.to(device), y_padded.to(device), lens_batch.to(device), mask_nan.to(device)
+            time_interval = time_interval.to(device)
+            missing_mask = missing_mask.to(device)
 
             # 1. Get padded logits for current batch
             # logits_padded_batch shape: (current_batch_size, max_seq_len_in_this_batch, num_logit_features)
@@ -601,9 +602,11 @@ class DlPipeline(L.LightningModule):
         self.regression_calibrator.to(device)
 
         for batch_idx, batch in enumerate(calibration_dataloader):
-            x, x_static, y_padded, lens_batch, _, mask_nan, time_interval, _, _ = batch
+            x, x_static, y_padded, lens_batch, _, mask_nan, time_interval, missing_mask = batch
             x, x_static, y_padded, lens_batch, mask_nan = \
                 x.to(device), x_static.to(device), y_padded.to(device), lens_batch.to(device), mask_nan.to(device)
+            time_interval = time_interval.to(device)
+            missing_mask = missing_mask.to(device)
 
             # 1. Get raw regression output for current batch (PADDED)
             raw_regression_preds_padded = self._get_raw_regression_output_for_calibration(x, x_static, lens_batch, time_interval)
@@ -731,9 +734,11 @@ class DlPipeline(L.LightningModule):
         device = self.device
 
         for batch_idx, batch in enumerate(dataloader):
-            x, x_static, y_padded, lens_batch, _, mask_nan_unpadded, time_interval, _, _ = batch
+            x, x_static, y_padded, lens_batch, _, mask_nan_unpadded, time_interval, missing_mask = batch
             x, x_static, y_padded, lens_batch, mask_nan = \
                 x.to(device), x_static.to(device), y_padded.to(device), lens_batch.to(device), mask_nan_unpadded.to(device)
+            time_interval = time_interval.to(device)
+            missing_mask = missing_mask.to(device)
 
             # 1. Get raw logits (padded)
             logits_padded_batch = self._get_logits_for_calibration(x, x_static, lens_batch, time_interval)
@@ -866,42 +871,59 @@ class DlPipeline(L.LightningModule):
             import matplotlib.pyplot as plt
             import seaborn as sns
             from pathlib import Path
-            fig, ax = plt.subplots(figsize=(max(12, len(feature_names) * 0.8), 4)) 
 
-            modified_feature_names = []
-            for name in feature_names:
-                modified_feature_names.append(name)
-            
-            # Draw heatmap
-            heatmap = sns.heatmap(
-                importance_matrix,
-                xticklabels=modified_feature_names, 
-                yticklabels=valid_outcome_labels,
-                cmap="Blues",
-                annot=False,
-                linewidths=.5,
-                ax=ax,
-                cbar_kws={"aspect": 4, "pad":0.01} 
-            )
-            
-            cbar = heatmap.collections[0].colorbar
-            cbar.outline.set_edgecolor('black')
-            cbar.ax.tick_params(labelsize=25)
-            cbar.outline.set_linewidth(1.5)
+            pdf_rc_params = {
+                'font.family': 'sans-serif',
+                'font.sans-serif': ['Arial'],
+                'font.weight': 'normal',
+                'axes.labelweight': 'normal',
+                'pdf.fonttype': 42,
+                'ps.fonttype': 42,
+                'svg.fonttype': 'none',
+                'text.usetex': False,
+            }
 
-            ax.set_xlabel('Feature', fontsize=35)
-            ax.set_ylabel('Outcome', fontsize=35)
-            
-            plt.xticks(rotation=45, ha='right', fontsize=25)
-            plt.yticks(rotation=0, fontsize=30)
-            plt.tight_layout(pad=1.5) 
+            with plt.rc_context(pdf_rc_params):
+                fig, ax = plt.subplots(figsize=(max(12, len(feature_names) * 0.8), 4 * 0.45 * 1.15))
 
-            plots_dir = Path(save_dir) / self.config["dataset"] / dataset_date / self.config.get("model", "UnknownModel").replace("/", "_") / 'global_importance'
-            plots_dir.mkdir(parents=True, exist_ok=True)
-            plot_filename = plots_dir / f'global_feature_importance_fold{self.config.get("fold")}_seed{self.config.get("seed")}.png'
-            
-            plt.savefig(plot_filename, dpi=300, bbox_inches='tight') 
-            print(f"[Global Feature Importance Plot] Saved to: {plot_filename}")
-            plt.show(block=False)
-            plt.pause(2)
-            plt.close(fig)
+                modified_feature_names = []
+                for name in feature_names:
+                    modified_feature_names.append(name)
+
+                # Draw heatmap
+                heatmap = sns.heatmap(
+                    importance_matrix,
+                    xticklabels=modified_feature_names,
+                    yticklabels=valid_outcome_labels,
+                    cmap="Blues",
+                    annot=False,
+                    linewidths=.5,
+                    ax=ax,
+                    cbar_kws={"aspect": 4, "pad": 0.01},
+                    rasterized=False,
+                )
+
+                cbar = heatmap.collections[0].colorbar
+                cbar.outline.set_edgecolor('black')
+                cbar.ax.tick_params(labelsize=10)
+                cbar.outline.set_linewidth(1.5)
+
+                ax.set_xlabel('Feature', fontsize=12, fontname='Arial', fontweight='normal')
+                ax.set_ylabel('Outcome', fontsize=12, fontname='Arial', fontweight='normal')
+
+                ax.tick_params(axis='x', labelsize=10)
+                ax.tick_params(axis='y', labelsize=10)
+                plt.setp(ax.get_xticklabels(), rotation=0, ha='center', fontname='Arial', fontweight='normal')
+                plt.setp(ax.get_yticklabels(), rotation=0, fontname='Arial', fontweight='normal')
+                plt.setp(cbar.ax.get_yticklabels(), fontname='Arial', fontweight='normal')
+                plt.tight_layout(pad=1.5)
+
+                plots_dir = Path(save_dir)
+                plots_dir.mkdir(parents=True, exist_ok=True)
+                plot_filename = plots_dir / f'global_feature_importance_fold{self.config.get("fold")}_seed{self.config.get("seed")}.pdf'
+
+                fig.savefig(plot_filename, dpi=600, format='pdf', bbox_inches='tight', transparent=False)
+                print(f"[Global Feature Importance Plot] Saved to: {plot_filename}")
+                plt.show(block=False)
+                plt.pause(2)
+                plt.close(fig)

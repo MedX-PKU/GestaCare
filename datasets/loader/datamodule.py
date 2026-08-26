@@ -32,16 +32,6 @@ class EhrDataset(data.Dataset):
             self.mask_nan = None
             print(f"'{mode}' dataset: y_nan_mask.pkl not found. Proceeding without it.")
             
-        if mode == 'train':
-            try:
-                sample_weights_path = os.path.join(data_path, f'sample_weights_clf.pkl')
-                self.sample_weights_clf = pd.read_pickle(sample_weights_path)
-                print(f"'{mode}' dataset: Found and loaded sample_weights_clf.pkl.")
-            except FileNotFoundError:
-                self.sample_weights_clf = None
-                print(f"'{mode}' dataset: sample_weights_clf.pkl not found. Will use uniform weights.")
-        else:
-            self.sample_weights_clf = None 
             
         try:
             mask_los = os.path.join (data_path, f'{mode}_mask_nan.pkl')
@@ -53,8 +43,6 @@ class EhrDataset(data.Dataset):
             self.time_interval = [i for i,j in zip(self.time_interval, self.mask_los) if any(k==0 for k in j)]
             if self.mask_nan is not None:
                 self.mask_nan = [i for i,j in zip(self.mask_nan, self.mask_los) if any(k==0 for k in j)]
-            if self.sample_weights_clf is not None:
-                self.sample_weights_clf = [i for i,j in zip(self.sample_weights_clf, self.mask_los) if any(k==0 for k in j)]
             print(f"'{mode}' dataset: Found and loaded mask_nan.pkl for los task.")
         except FileNotFoundError:
             self.mask_los = None
@@ -81,11 +69,7 @@ class EhrDataset(data.Dataset):
             missing_mask = self.missing_mask[index]
         else:
             missing_mask = np.zeros(seq_len, dtype=np.uint8)
-        if self.sample_weights_clf is not None:
-            sample_weights = self.sample_weights_clf[index]
-        else:
-            sample_weights = np.ones(np.array(label).shape[0], dtype=np.float32)
-        return x_dynamic, x_static, label, pid, mask, time_interval, sample_weights,missing_mask
+        return x_dynamic, x_static, label, pid, mask, time_interval, missing_mask
 
 class EhrDataModule(L.LightningDataModule):
     def __init__(self, data_path, batch_size=32,teacher=False,shared_idx = None, private_idx=None):
@@ -110,11 +94,9 @@ class EhrDataModule(L.LightningDataModule):
         return data.DataLoader(self.test_dataset, batch_size=self.batch_size, shuffle=False , collate_fn=self.pad_collate, num_workers=8,persistent_workers=True, multiprocessing_context=multiprocessing_context)
 
     def pad_collate(self, batch):
-        x_dynamic,x_static, y, pid,mask_nan, time_interval,sample_weights,missing_mask = zip(*batch)
+        x_dynamic,x_static, y, pid,mask_nan, time_interval, missing_mask = zip(*batch)
         lens = torch.as_tensor([len(x) for x in x_dynamic])
         # convert to tensor
-        sample_weights = [[[j] for j in i] for i in sample_weights]
-        sample_weights = [torch.tensor(i) for i in sample_weights]
         time_interval = [torch.tensor(i) for i in time_interval]
         x_dynamic = [torch.tensor(x) for x in x_dynamic]
         missing_mask = [torch.tensor(i) for i in missing_mask]
@@ -130,8 +112,7 @@ class EhrDataModule(L.LightningDataModule):
         missing_mask_pad = torch.nn.utils.rnn.pad_sequence(missing_mask, batch_first=True, padding_value=0)
         y_pad = torch.nn.utils.rnn.pad_sequence(y, batch_first=True, padding_value=0)
         mask_nan_pad = torch.nn.utils.rnn.pad_sequence(mask_nan, batch_first=True, padding_value=0)
-        sample_weights = torch.nn.utils.rnn.pad_sequence(sample_weights, batch_first=True, padding_value=0)
         time_interval_pad = torch.nn.utils.rnn.pad_sequence(time_interval, batch_first=True, padding_value=0)
         return x_dynamic_pad.float().cpu(),torch.FloatTensor(x_static).cpu(), y_pad.float().cpu(),\
             torch.LongTensor(lens).cpu(), torch.LongTensor(numeric_pid).cpu(),mask_nan_pad.float().cpu(),\
-            time_interval_pad.float().cpu(),sample_weights.float().cpu(),missing_mask_pad.float().cpu()
+            time_interval_pad.float().cpu(),missing_mask_pad.float().cpu()

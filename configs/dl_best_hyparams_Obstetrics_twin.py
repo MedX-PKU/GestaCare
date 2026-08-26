@@ -1,7 +1,7 @@
 dl_best_hparams = [   
     {   'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 128,
@@ -19,8 +19,8 @@ dl_best_hparams = [
 
 
     {   'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 128,
@@ -39,8 +39,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -59,8 +59,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -74,14 +74,14 @@ dl_best_hparams = [
         'seed': 42,
         'stage': 'tune',
         'task': 'los',
-        'time_aware': True
+        'time_aware': False
     },
 
         
     {
         'batch_size': 32,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 20,
         'fold': 0,
         'hidden_dim': 32,
@@ -102,8 +102,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -122,8 +122,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -142,8 +142,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -162,8 +162,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,
@@ -181,8 +181,8 @@ dl_best_hparams = [
 
     {   
         'batch_size': 64,
-        'dataset': 'Obstetrics_multi',
-        'demo_dim': 29,
+        'dataset': 'Obstetrics_twin',
+        'demo_dim': 28,
         'epochs': 100,
         'fold': 0,
         'hidden_dim': 32,

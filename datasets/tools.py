@@ -47,14 +47,14 @@ def forward_fill_pipeline(
     target_features: list[str],
     require_impute_features: list[str],
 ):
-    grouped = df.groupby("PatientID")
+    grouped = df.groupby("PID")
 
     all_x = []
     all_y = []
     all_pid = []
 
     for name, group in grouped:
-        sorted_group = group.sort_values(by=["RecordTime"], ascending=True)
+        sorted_group = group.sort_values(by=["报告时间"], ascending=True)
         patient_x = []
         patient_y = []
 
@@ -95,7 +95,7 @@ def forward_fill_pipeline_dynamic_static(
     processed_groups = []
 
     for name, group in grouped:
-        sorted_group = group.sort_values(by=["RecordTime"], ascending=True)
+        sorted_group = group.sort_values(by=["报告时间"], ascending=True)
         patient_x = []
 
         for f in require_impute_features:
@@ -146,7 +146,7 @@ def normalize_dataframe(train_df, val_df, test_df, normalize_features):
     ), "los_std": train_std["LOS"].item(), "los_median": train_median["LOS"].item()}
 
     # Calculate large los and threshold (optional, designed for covid-19 benchmark)
-    los_array = train_df.groupby('PatientID')['LOS'].max().values 
+    los_array = train_df.groupby('PID')['LOS'].max().values 
     los_p95 = np.percentile(los_array, 95)
     los_p5 = np.percentile(los_array, 5)
     filtered_los = los_array[(los_array >= los_p5) & (los_array <= los_p95)]

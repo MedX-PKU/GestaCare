@@ -4,7 +4,7 @@ import torch.optim as optim
 from scipy.optimize import minimize
 from datasets.loader.datamodule import EhrDataModule
 import numpy as np
-from configs.dl_best_hyparams_Xuyi_250615 import dl_best_hparams
+from configs.dl_best_hyparams_Obstetrics_solo import dl_best_hparams
 import math
 from scipy.optimize import minimize_scalar 
 
